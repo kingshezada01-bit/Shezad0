@@ -1,0 +1,61 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local homePosition = nil
+local hovering = false
+
+local function getSpawn()
+    local spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+    return spawn and spawn.Position + Vector3.new(0, 5, 0)
+end
+
+local function hover()
+    local character = player.Character
+    if not character then return end
+
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    hovering = not hovering
+
+    if hovering then
+        local attachment = Instance.new("Attachment", root)
+        local velocity = Instance.new("LinearVelocity")
+        velocity.Attachment0 = attachment
+        velocity.VectorVelocity = Vector3.new(0, 0, 0)
+        velocity.MaxForce = math.huge
+        velocity.Parent = root
+    else
+        for _, item in pairs(root:GetChildren()) do
+            if item:IsA("LinearVelocity") then
+                item:Destroy()
+            end
+        end
+    end
+end
+
+local function teleportHome()
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local spawn = getSpawn()
+
+    if root and spawn then
+        root.CFrame = CFrame.new(spawn)
+    end
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ShezadPetTools"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function makeButton(name, position, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 160, 0, 45)
+    button.Position = position
+    button.Text = name
+    button.Parent = gui
+    button.MouseButton1Click:Connect(callback)
+end
+
+makeButton("Hover in Air", UDim2.new(0, 20, 0, 100), hover)
+makeButton("TP Back Home", UDim2.new(0, 20, 0, 155), teleportHome)
